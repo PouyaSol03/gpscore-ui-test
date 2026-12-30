@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ExirDrivers mark for use inside the app (ImageView, splash, sign-in) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="103dp"
+    android:viewportWidth="224"
+    android:viewportHeight="412">
+    <path android:pathData="M144.2 215.8A92 92 0 1 1 79.8 215.8" android:strokeColor="#3381F6" android:strokeWidth="28" android:strokeLineCap="round" />
+    <path android:pathData="M108.5 134Q119 160 135 193Q123 186 113 187C110.5 200 110.5 210 112 220C112 232 132 240 132 262A23 23 0 0 1 86 262C86 240 105 232 105 220C106.5 210 106.5 200 104 187Q94 186 82 193Q98 160 108.5 134Z" android:fillColor="#3381F6" android:strokeColor="@color/exirdrivers_blue" android:strokeWidth="9" android:strokeLineJoin="round" />
+    <path android:pathData="M76.8,13.5a8.7,8.7 0 1,0 17.4,0a8.7,8.7 0 1,0 -17.4,0ZM110.7,47.5a12.8,12.8 0 1,0 25.6,0a12.8,12.8 0 1,0 -25.6,0ZM54,98.5a24,24 0 1,0 48,0a24,24 0 1,0 -48,0ZM130.7,98.5a17.8,17.8 0 1,0 35.6,0a17.8,17.8 0 1,0 -35.6,0Z" android:fillColor="#3381F6" />
+</vector>

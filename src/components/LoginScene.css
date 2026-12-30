@@ -1,0 +1,81 @@
+/* Steel blues with Exir blue as the only strong colour. The dark theme is the same place at night. */
+.scene {
+  --sky1: #DDE6F2; --sky2: #F6F8FB; --m1: #CDD8E7; --m2: #BAC8DC; --m3: #A9BAD2; --snow: #F8FAFC; --haze: #9FB2CC;
+  --b1: #6D86AC; --b2: #5B749B; --glass: #8DA3C4; --mark: #48628C; --cut: #8298BC; --bank: #7389A8; --tree: #3B5479; --hedge: #4A6388;
+  --tar: #313A4D; --front: #465A7A; --rail: #C9D3E1; --post: #8A9AB3; --box: #FFFFFF; --rib: #D5DCE7; --cab: #1F4E9E; --cab2: #183F82; --frame: #1A2132; --skirt: #E4E9F1; --exir: #2F7FF5; --beam: 0;
+  position: relative; flex: 1 1 600px; min-width: 0; overflow: hidden; container-type: size; border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(var(--sky1), var(--sky2) 60%);
+}
+:root[data-theme='dark'] .scene {
+  --sky1: #0C1221; --sky2: #24324F; --m1: #212E49; --m2: #1C2740; --m3: #182238; --snow: #4C5F87; --haze: #17213A;
+  --b1: #111A2E; --b2: #0D1526; --glass: #4A5D85; --mark: #2A3B60; --cut: #4E659A; --bank: #0F1728; --tree: #16223A; --hedge: #131D33;
+  --tar: #0D121E; --front: #111A2C; --rail: #44526F; --post: #2C3852; --box: #E9EDF4; --rib: #BCC7D8; --cab: #2459B4; --cab2: #1B468F; --frame: #070B14; --skirt: #B9C4D5; --beam: .22;
+}
+.sc-stage { position: absolute; bottom: 0; left: 50%; width: max(100cqw, 155.556cqh); aspect-ratio: 1400 / 900; translate: -50% 0; direction: ltr; }
+.sc-layer { position: absolute; bottom: 0; left: 0; height: 100%; width: 200%; will-change: transform; }
+.sc-layer > svg:first-child { display: block; width: 100%; height: 100%; }
+.sc-sky { width: 100%; }
+
+@keyframes pass { from { transform: translateX(-50%); } to { transform: none; } }
+.sc-far { animation: pass 220s linear infinite; }
+.sc-city { animation: pass 120s linear infinite; }
+.sc-verge { animation: pass 24s linear infinite; }
+.sc-road { animation: pass 12s linear infinite; }
+
+.sc-m1 { fill: var(--m1); } .sc-m2 { fill: var(--m2); } .sc-m3 { fill: var(--m3); } .sc-snow { fill: var(--snow); } .sc-haze { fill: var(--haze); }
+.sc-b1 { fill: var(--b1); } .sc-b2 { fill: var(--b2); } .sc-fin, .sc-floor { fill: none; stroke: var(--glass); } .sc-fin { stroke-width: 2; } .sc-floor { stroke-width: 4; }
+.sc-sign { fill: #FFF; } .sc-mark { fill: var(--mark); } .sc-cut { fill: none; stroke: var(--cut); stroke-width: 2.500; }
+.sc-bank { fill: var(--bank); } .sc-tree { fill: var(--tree); } .sc-hedge { fill: var(--hedge); }
+.sc-tar { fill: var(--tar); } .sc-front { fill: var(--front); } .sc-edge { stroke: #FFF; stroke-width: 2.500; opacity: .45; } .sc-dash { fill: #FFF; opacity: .7; }
+.sc-rail { stroke: var(--rail); stroke-width: 7; } .sc-post { stroke: var(--post); stroke-width: 5; }
+
+/* Stops along the road. The percentages are the moments the truck's nose reaches each one. */
+.sc-stop { position: absolute; bottom: 16.900%; width: 2.143%; translate: -50% 0; overflow: visible; }
+.sc-pole { stroke: var(--frame); stroke-width: 4; }
+.sc-todo circle { fill: #FFF; stroke: var(--exir); stroke-width: 4; } .sc-todo .sc-core { fill: var(--exir); stroke: none; }
+.sc-done { transform-origin: 30px 28px; } .sc-done circle { fill: #12805A; stroke: #FFF; stroke-width: 4; } .sc-done path { fill: none; stroke: #FFF; stroke-width: 4.500; stroke-linecap: round; stroke-linejoin: round; }
+.at00 .sc-done { opacity: 0; }
+.at01 .sc-done { animation: stop-b 12s infinite; }
+.at10 .sc-done { animation: stop-a 12s infinite; }
+@keyframes stop-a { 0%, 23% { opacity: 0; transform: scale(.8); } 25.500%, 100% { opacity: 1; transform: none; } }
+@keyframes stop-b { 0%, 73% { opacity: 0; transform: scale(.8); } 75.500%, 100% { opacity: 1; transform: none; } }
+
+/* Truck */
+.sc-truck { position: absolute; left: 31.500%; bottom: 7.400%; width: 37%; animation: arrive 1.600s cubic-bezier(.22, 1, .36, 1) backwards; }
+.sc-truck > svg { display: block; width: 100%; overflow: visible; }
+@keyframes arrive { from { transform: translateX(230%); } }
+@keyframes away { to { transform: translateX(-280%); } }
+.go .sc-truck { animation: away 560ms cubic-bezier(.6, 0, .9, .5) forwards; }
+.sc-body { animation: bob 1.600s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-.800px); } }
+.sc-spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(-360deg); } }
+.sc-box { fill: var(--box); } .sc-rib { stroke: var(--rib); stroke-width: 3; } .sc-stripe { fill: var(--exir); } .sc-skirt { fill: var(--skirt); }
+.sc-cab { fill: var(--cab); } .sc-cab2 { fill: var(--cab2); } .sc-seam { fill: none; stroke: var(--cab2); stroke-width: 2; } .sc-glass { fill: #B9CBE4; }
+.sc-frame, .sc-tyre, .sc-hub, .sc-arch { fill: var(--frame); } .sc-rim { fill: #C3CCDA; } .sc-bolt { stroke: #6F7D95; stroke-width: 2; }
+.sc-lamp { fill: #F4F7FC; } .sc-tail { fill: #C8453D; } .sc-under { fill: #060A14; opacity: .35; } .sc-beam { fill: #FFF3CF; opacity: var(--beam); }
+.sc-waves path { fill: none; stroke: var(--exir); stroke-width: 2.500; stroke-linecap: round; opacity: .25; animation: wave 2.800s ease-in-out infinite; }
+.sc-waves path:nth-child(2) { animation-delay: .250s; }
+@keyframes wave { 20%, 45% { opacity: 1; } 75%, 100% { opacity: .25; } }
+.sc-label { position: absolute; bottom: 116%; left: 16%; translate: -50% 0; padding: 6px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); animation: fade .5s 1.200s ease-out backwards; }
+.sc-label::after { content: ''; position: absolute; top: 100%; left: 50%; width: 2px; height: 14px; margin-top: 1px; background: var(--exir); translate: -50% 0; }
+
+.sc-pause { position: absolute; bottom: 10px; left: 10px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; display: grid; place-items: center; background: rgb(255 255 255 / .12); cursor: pointer; }
+.sc-pause:hover { background: rgb(255 255 255 / .26); } .sc-pause:focus-visible { outline-color: #FFF !important; }
+.sc-pause svg { color: #FFF; }
+.paused .sc-stage * { animation-play-state: paused !important; }
+
+/* On a phone the scene is a strip above the form */
+@media (max-width: 900px) {
+  .login { flex-direction: column; }
+  .login > main { flex: 1 1 auto !important; padding: 24px 20px !important; }
+  .login > .scene { order: -1; flex: 0 0 210px; width: 100%; }
+  .scene .sc-stage { width: max(100cqw, 215cqh); }
+  .sc-label { padding: 5px; scale: .6; transform-origin: 50% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene * { animation: none !important; }
+  .scene .at10 .sc-done, .scene .at01 .sc-done { opacity: 1; }
+  .sc-waves path { opacity: 1; }
+}
+/* The form arrives line by line, beside the scene */
+.login .lg-form > * { animation: rise var(--slow) var(--ease) backwards; }
+.login .lg-form > :nth-child(2) { animation-delay: 60ms; } .login .lg-form > :nth-child(3) { animation-delay: 120ms; }
+.login .lg-form > :nth-child(4) { animation-delay: 180ms; } .login .lg-form > :nth-child(5) { animation-delay: 240ms; } .login .lg-form > :nth-child(n + 6) { animation-delay: 300ms; }

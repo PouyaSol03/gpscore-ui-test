@@ -1,0 +1,54 @@
+/* One place for the app's motion. Three speeds, one curve.
+   Page stylesheets are mounted later than this file, so rules here start with .r (or :root) to win. */
+:root { --fast: 140ms; --mid: 240ms; --slow: 380ms; --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes drop { from { opacity: 0; translate: 0 -6px; scale: .97; } }
+@keyframes tick { 40% { scale: .8; } 75% { scale: 1.12; } }
+@keyframes refuse { 20%, 60% { translate: -5px 0; } 40%, 80% { translate: 5px 0; } }
+
+/* A page arrives: its sections rise one after another. Menu and top bar stay still. */
+.r main > * { animation: rise var(--slow) var(--ease) backwards; }
+.r main > :nth-child(2) { animation-delay: 40ms; }
+.r main > :nth-child(3) { animation-delay: 80ms; }
+.r main > :nth-child(4) { animation-delay: 120ms; }
+.r main > :nth-child(n + 5) { animation-delay: 160ms; }
+
+/* Everything that can be pressed */
+.r button, .r .b, .r a.li, .r a.kc, .r a.c, .r .sn a, .r .nv, .r .a, .r .lr, .r .op, .toasts button, .mock-menu button, .lm-button {
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--mid) var(--ease), opacity var(--mid) var(--ease), scale var(--mid) var(--ease), translate var(--mid) var(--ease);
+}
+.r .b:active:not(:disabled), .r .ib:active, .r .sgm button:active, .r .nv:active, .r .sn a:active, .r .cnt:active, .lm-button:active { scale: .96; }
+.r a.li:active, .r a.kc:active, .r a.c:active, .r .op:active, .r .lr:active, .r .a:active { scale: .985; }
+.r a.kc:hover, .r a.c:hover { box-shadow: 0 6px 18px rgb(27 34 64 / .08); }
+.r .t tbody tr > * { transition: background-color var(--fast) var(--ease); }
+.r input, .r select, .r textarea, .form-dialog input, .form-dialog select { transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), outline-color var(--fast) var(--ease); }
+.r .g { transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease); }
+.r input:is([type=checkbox], [type=radio]):checked { animation: tick var(--mid) var(--ease); }
+
+/* Segmented tabs: the white pill is its own layer, so motion.js can slide it to the new tab. */
+.r .sgm button { position: relative; isolation: isolate; }
+.r .sgm button[aria-pressed=true] { background: none; box-shadow: none; }
+.r .sgm button[aria-pressed=true]::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 7px; background: var(--surface); box-shadow: 0 1px 2px rgb(27 34 64 / .12); transform-origin: 0 50%; }
+
+/* Things that open */
+.r .pop, .mock-menu { transform-origin: 50% 0; animation: drop var(--mid) var(--ease); }
+.toasts > div { animation: rise var(--slow) var(--spring); }
+.form-dialog { animation: rise var(--mid) var(--ease); }
+.form-dialog::backdrop { animation: fade var(--mid) var(--ease); }
+.form-dialog.leaving, .form-dialog.leaving::backdrop { opacity: 0; transition: opacity var(--fast) ease-in, translate var(--fast) ease-in; }
+.form-dialog.leaving { translate: 0 8px; }
+.r [role=alert], .form-dialog [role=alert] { animation: refuse 320ms ease-out; }
+.r details { interpolate-size: allow-keywords; }
+.r details::details-content { height: 0; overflow: clip; transition: height var(--mid) var(--ease), content-visibility var(--mid) allow-discrete; }
+.r details[open]::details-content { height: auto; }
+
+/* Light and dark cross-fade */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop, *::details-content, ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}

@@ -1,0 +1,61 @@
+/* Pale like the artboard's drawn map, so vehicles and routes stand out. */
+.lm-box { position: relative; isolation: isolate; width: 100%; height: 100%; background: var(--c-eceff5); }
+.map > .lm-box { position: absolute; inset: 0; }
+.lm { position: absolute; inset: 0; z-index: 0; font-family: inherit; background: var(--c-eceff5); }
+.lm.lm-draw, .lm.lm-draw .leaflet-interactive:not(.leaflet-marker-draggable) { cursor: crosshair; }
+.lm-tiles { filter: saturate(0.45) brightness(1.06) contrast(0.88); }
+:root[data-theme='dark'] .lm-tiles { filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.85) contrast(0.85); }
+
+.lm-car svg { position: absolute; inset: 0; overflow: visible; }
+.lm-car g { transition: transform 0.6s ease-out; }
+.lm-car b, .lm-dot b { position: absolute; top: 34px; left: 50%; translate: -50% 0; font: 600 12px/1.3 Vazirmatn, Tahoma, sans-serif; color: var(--ink); white-space: nowrap; text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface); }
+.lm-far .lm-car:not(.on) b { display: none; }
+.lm-button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
+.lm-button:hover { background: var(--hover); }
+.lm-ring { position: absolute; inset: -11px; border-radius: 50%; background: var(--primary); opacity: 0; }
+.lm-car.on .lm-ring { opacity: 0.24; }
+.lm-glide .lm-car { transition: transform 3s linear; }
+.lm-number { display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--surface); font: 600 13px/1 Vazirmatn, Tahoma, sans-serif; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 15%, transparent); }
+.lm-dot i { position: absolute; width: 18px; height: 18px; translate: -50% -50%; box-sizing: border-box; border: 4px solid; border-radius: 50%; background: var(--surface); }
+.lm-dot.big i { display: grid; place-items: center; width: 24px; height: 24px; border-width: 2.5px; font: 600 12px/1 Vazirmatn, Tahoma, sans-serif; color: var(--ink); }
+.lm-dot b { top: 13px; }
+.lm-car:focus-visible, .lm-number:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 50%; }
+.lm-tip { font-family: Vazirmatn, Tahoma, sans-serif; direction: rtl; color: var(--ink); background: var(--surface); border-color: var(--border); }
+.lm .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font: 11px/1.6 Vazirmatn, Tahoma, sans-serif; }
+.lm .leaflet-control-attribution a { color: inherit; }
+.lm-note { position: absolute; top: 50%; left: 50%; translate: -50% -50%; max-width: 80%; padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); text-align: center; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .lm-glide .lm-car, .lm-car g { transition: none; } }
+
+/* Controls that sit on the map, and the live map page */
+.map-top { position: absolute; z-index: 2; top: 16px; inset-inline: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
+.map-top > * { pointer-events: auto; }
+.map-top > :last-child { margin-inline-start: auto; }
+.map-key { display: flex; flex-wrap: wrap; gap: 4px 16px; background: var(--surface); border-radius: 10px; border: 1px solid var(--border); padding: 8px 14px; }
+.main-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 20px; }
+.main-facts { flex: 1 1 380px; min-width: 0; }
+.main-facts dd { overflow: hidden; text-overflow: ellipsis; }
+.main-links { flex: 0 0 148px; }
+@media (max-width: 1300px) {
+  .main-map > .main-list { width: 300px !important; }
+  .main-card { padding: 12px 14px; gap: 8px 14px; }
+  .main-id { flex: 1 1 100% !important; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+  .main-id > div { margin: 0 !important; }
+  .main-links { flex: 1 1 100%; flex-direction: row !important; flex-wrap: wrap; }
+  .main-links > * { flex: 1 1 auto; padding-inline: 10px !important; height: 38px !important; }
+  .main-facts > div { padding: 4px 8px !important; }
+}
+@media (max-width: 900px) {
+  .main-map { height: auto !important; }
+  .main-map > .main-list { order: 2; width: 100% !important; height: 480px; }
+  .main-map > .main-side { flex: 1 1 100% !important; }
+  .main-map .map { flex: none !important; height: 60vh; min-height: 360px; }
+  .main-facts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* Replay: list, map and timeline share one screen */
+@media (min-width: 901px) {
+  .replay-col { height: calc(100vh - 16px); min-height: 640px; }
+}
+@media (max-width: 900px) {
+  .replay-main > .replay-list { order: 2; width: 100% !important; max-height: 420px; }
+}
