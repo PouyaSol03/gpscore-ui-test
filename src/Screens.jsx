@@ -14,6 +14,7 @@ export default function Screens() {
   return (
     <main className="screens">
       <h1>همه صفحه‌ها</h1>
+      <p><Link to="/screens-new">صفحه‌های طرح تازه</Link></p>
       <input aria-label="جست‌وجوی صفحه" placeholder="نام صفحه" value={query} onChange={(e) => setQuery(e.target.value)} />
       {created > 0 && (
         <p>

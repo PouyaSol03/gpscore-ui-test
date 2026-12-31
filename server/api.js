@@ -1,7 +1,8 @@
 // HTTP layer, used by the Vite dev server, `vite preview` and server/index.js.
 //   GET  /api/data?rev=N          -> { rev } when nothing changed, otherwise { rev, data }
 //   POST /api/run { action, args } -> { rev, data, result }
-//   GET  /api/map | /api/live?id= | /api/fences | /api/track?id=&from=&to= | /api/route?p=lat,lng;lat,lng   (live.js)
+//   GET  /api/map | /api/live?id= | /api/fences | /api/track?id=&from=&to= | /api/route?p=lat,lng;lat,lng
+//        /api/days?ids=a,b&from= | /api/activity   (live.js)
 import { gzipSync } from 'node:zlib'
 import { actions } from './actions.js'
 import { openDb, UserError } from './db.js'
@@ -34,6 +35,8 @@ export function createApi(file) {
     '/api/live': (q) => live.positions(q.get('id')),
     '/api/fences': () => live.fences(),
     '/api/track': (q) => live.track(q.get('id'), Number(q.get('from')), Number(q.get('to'))),
+    '/api/days': (q) => live.days(q.get('ids'), Number(q.get('from'))),
+    '/api/activity': () => live.activity(),
     '/api/route': (q) => snapToRoads(q.get('p')),
   }
 

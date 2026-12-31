@@ -13,6 +13,8 @@ async function get(url) {
 }
 const query = (params) => new URLSearchParams(params).toString()
 export const getTrack = (id, from, to) => get(`/api/track?${query({ id, from: Math.round(from), to: Math.round(to) })}`)
+export const getDays = (ids, from) => get(`/api/days?${query({ ids: ids.join(','), from: Math.round(from) })}`)
+export const getActivity = () => get('/api/activity')
 export const snapToRoads = (points) => get(`/api/route?${query({ p: points.map((p) => p.join(',')).join(';') })}`)
 
 /** Midnight in Tehran, where the day starts for every user. */
@@ -87,7 +89,7 @@ export function useDetail(id) {
     return () => { if (watched === id) watched = undefined }
   }, [id])
   const value = useSyncExternalStore(live.subscribe, live.read)
-  return value?.id === id ? value.detail : undefined
+  return id && value?.id === id ? value.detail : undefined
 }
 
 /** Every tracker with its latest position. One that never reported a position has no lat. */

@@ -3,6 +3,14 @@
 // totals = records the artboard counts but does not draw.
 const rows = (keys, list) => list.map((values) => Object.fromEntries(values.map((x, i) => [keys[i], x]).filter(([, x]) => x !== undefined)))
 
+// Alerts are dated from the first start, so a fresh database always has something waiting.
+const MINUTE = 60e3
+const DEADLINE = { بحرانی: 30, مهم: 240, عادی: 1440 } // minutes to look at an alert
+const alert = (minutes, { log = [], ...fields }) => {
+  const at = Date.now() - minutes * MINUTE
+  return { at, dueAt: at + DEADLINE[fields.level] * MINUTE, owner: '', closed: false, ...fields, log: [...log.map(([after, text, by]) => ({ at: at + after * MINUTE, text, by })), { at, text: 'هشدار ساخته شد', by: `قانون ${fields.rule}` }] }
+}
+
 export const seed = {
   totals: { customers: 1233, companies: 82, vehicles: 58, vehiclesOnline: 56, devices: 1229, devicesOnline: 1004, tickets: 42, drivers: 53, driversFree: 5, sims: 3907, quotes: 5, orders: 5, contracts: 81, invoices: 313, resellers: 5, rules: 8 },
 
@@ -156,6 +164,20 @@ export const seed = {
     ['a6', 'موتور روشن در توقف', '/new-rule', 'اطلاع‌رسانی', 'پخش تهران', 'بیش از ۱۰ دقیقه', 'گزارش روزانه', '۱٬۲۰۸', '۳۱٪', 'o', true],
     ['a7', 'افت ناگهانی سوخت', '/new-rule', 'مهم', 'خودروهای باری', 'بیش از ۲۰ لیتر در ۵ دقیقه', 'مدیر ناوگان', '۱۹', '۲۶٪', 'o', false],
   ]),
+
+  // readings: [minutes from the alert, value], for trackers that report them
+  alerts: [
+    alert(3, { id: 'h2', deviceId: '5100248', plate: 'IR22-406T71', title: 'دکمه اضطراری فشرده شد', rule: 'دکمه اضطراری', level: 'بحرانی', owner: 'نازنین راد', log: [[1, 'نازنین راد رسیدگی را برداشت', 'نازنین راد']] }),
+    alert(6, { id: 'h4', plate: 'IR68-217A48', customerId: 'mehr', title: 'سرعت ۱۲۴ در محدوده ۹۵', rule: 'سرعت غیرمجاز', level: 'مهم' }),
+    alert(22, {
+      id: 'h1', deviceId: '5100270', plate: 'IR68-931A57', customerId: 'alborz', title: 'برق اصلی دستگاه قطع شد', rule: 'قطع برق اصلی', level: 'بحرانی',
+      readings: { voltage: [[-20, 24.6], [-14, 24.8], [-8, 24.4], [0, 24.5], [0, 0], [22, 0]], battery: [[-20, 100], [0, 100], [22, 82]] },
+      log: [[2, 'پیامک به مالک خودرو تحویل شد', 'خودکار'], [0, 'دستگاه روی باتری داخلی رفت', 'گزارش دستگاه']],
+    }),
+    alert(31, { id: 'h5', plate: 'IR55-862j35', customerId: 'mehr', title: 'خروج از محدوده انبار', rule: 'خروج از محدوده انبار', level: 'مهم' }),
+    alert(47, { id: 'h6', deviceId: '5100312', plate: 'IR78-154A63', title: 'باتری داخلی ضعیف است', rule: 'باتری دستگاه', level: 'عادی', readings: { battery: [[-60, 41], [-30, 33], [0, 20], [47, 14]] } }),
+    alert(2880, { id: 'h3', deviceId: '5100267', plate: 'IR10-283f14', title: 'ارتباط دستگاه قطع شد', rule: 'قطع ارتباط', level: 'عادی' }),
+  ],
 
   // The pages of these draw their samples themselves; only new records are stored.
   installs: [], repairs: [], purchases: [], stockRequests: [], groups: [], projects: [], geofences: [], routes: [], places: [], accounts: [], missions: [],

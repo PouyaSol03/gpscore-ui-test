@@ -7,6 +7,7 @@ Clickable GPS-CORE app built from the artboard: 200 screens on sample data, with
     npm run build && npm start     # built app on http://127.0.0.1:3000
 
 - `/` opens the login screen. `/screens` lists every screen by section, including the owner, driver and installer apps.
+- `/screens-new` lists the nine redesigned desktop pages (`/new/...`). They live in `src/desk` and work on the same database and live positions as the other screens; `src/desk/data.js` holds what they work out from it.
 - `src/pages`: one component per artboard frame. `src/routes.js` maps each one to its URL.
 - `src/components`: sidebar, top bars, number plate and map layers.
 - `src/styles/tokens.css`: every colour, with light (artboard) and dark values.

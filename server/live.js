@@ -262,6 +262,45 @@ export function createLive(readDb) {
     return { counts, recent: recent.sort((a, b) => b.t - a.t).slice(0, 12) }
   }
 
+  /** When a vehicle was driving between two times: [[from, to], ...] and the distance. */
+  function drives(v, from, to) {
+    const end = Math.min(to, v.last ?? Date.now())
+    const out = []
+    if (v.loop && end > from) {
+      const loop = loops[v.loop]
+      const period = loop.period * 1000
+      for (let base = from - phaseOf(v, from) * 1000; base < end; base += period) {
+        for (const leg of loop.legs) {
+          const [a, b] = [Math.max(from, base + leg.start * 1000), Math.min(end, base + leg.end * 1000)]
+          if (b > a) out.push([Math.round(a), Math.round(b)])
+        }
+      }
+    }
+    return { moves: out, until: Math.max(from, end), km: Math.round(driven(v, from, end) / 100) / 10 }
+  }
+  /** One day of several vehicles. */
+  function days(ids, from) {
+    const wanted = new Set(String(ids ?? '').split(',').slice(0, 60))
+    const start = midnight(from || Date.now())
+    return Object.fromEntries(everyone(readDb()).filter((v) => wanted.has(v.id)).map((v) => [v.id, drives(v, start, start + DAY)]))
+  }
+  /** How many vehicles were driving, every half hour of yesterday and of today so far. */
+  let activityAt = { key: '' }
+  function activity() {
+    const now = Date.now()
+    const start = midnight(now)
+    const step = 30 * MIN
+    const slots = Math.floor((now - start) / step) + 1
+    const key = `${start}:${slots}`
+    if (activityAt.key !== key) {
+      const all = everyone(readDb()).filter((v) => v.loop && !v.last)
+      const moving = (t) => all.reduce((n, v) => n + (pointAt(loops[v.loop], phaseOf(v, t)).stop ? 0 : 1), 0)
+      const row = (from, count) => Array.from({ length: count }, (_, i) => moving(from + i * step))
+      activityAt = { key, today: row(start, slots), yesterday: row(start - DAY, 49) }
+    }
+    return { start, step, today: activityAt.today, yesterday: activityAt.yesterday }
+  }
+
   function track(id, from, to) {
     const v = find(id)
     const now = Date.now()
@@ -317,6 +356,8 @@ export function createLive(readDb) {
     },
     fences,
     track,
+    days,
+    activity,
   }
 }
 

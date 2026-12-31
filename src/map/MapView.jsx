@@ -22,14 +22,15 @@ const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeA
  *           dot {at, color, label, text, onDrag}; any of them can have onClick, title and active
  * goFirst   also go to the vehicle that is chosen when the page opens
  * glide     move vehicles smoothly between two reports; off when the page itself animates them
+ * tag       (vehicle) => HTML for its label, in place of the plain name
  * fit       points to show when the map opens, and again when fitKey changes
  */
-export default function MapView({ vehicles, selected, onSelect, shapes = [], fit, fitKey = '', center, zoom, onClick, label, controls = 'full', fixed = false, wheel = true, corner = 'right', goFirst = false, names = true, glide = true, maxFit = 16, children, style }) {
+export default function MapView({ vehicles, selected, onSelect, shapes = [], fit, fitKey = '', center, zoom, onClick, label, controls = 'full', fixed = false, wheel = true, corner = 'right', goFirst = false, names = true, glide = true, maxFit = 16, tag, children, style }) {
   const box = useRef(null)
   const state = useRef({})
   const [broken, setBroken] = useState(false)
   const props = useRef({})
-  props.current = { vehicles, selected, onSelect, onClick, names, fit, goFirst, maxFit }
+  props.current = { vehicles, selected, onSelect, onClick, names, fit, goFirst, maxFit, tag }
 
   useEffect(() => {
     const { map, base } = createBase(box.current, {
@@ -152,7 +153,7 @@ function makeShape(map, shape, entry) {
 }
 
 // ---- vehicles
-function drawVehicles(s, { vehicles = [], selected, onSelect, names }) {
+function drawVehicles(s, { vehicles = [], selected, onSelect, names, tag }) {
   if (!s.map) return
   const { map, marks, numbers } = s
   const z = map.getZoom()
@@ -175,7 +176,7 @@ function drawVehicles(s, { vehicles = [], selected, onSelect, names }) {
     let mark = marks.get(v.id)
     const kind = stateOf(v)
     if (!mark) {
-      const icon = L.divIcon({ className: 'lm-car', iconSize: [34, 34], html: `<span class="lm-ring"></span><svg viewBox="-17 -17 34 34" width="34" height="34"><g></g></svg>${names ? `<b>${escape(v.name)}</b>` : ''}` })
+      const icon = L.divIcon({ className: 'lm-car', iconSize: [34, 34], html: `<span class="lm-ring"></span><svg viewBox="-17 -17 34 34" width="34" height="34"><g></g></svg>${names ? `<b>${tag ? tag(v) : escape(v.name)}</b>` : ''}` })
       mark = L.marker([v.lat, v.lng], { icon, interactive: !!onSelect, keyboard: !!onSelect, bubblingMouseEvents: false }).addTo(map)
       mark.on('click', () => s.pick?.(v.id))
       mark.turn = v.heading

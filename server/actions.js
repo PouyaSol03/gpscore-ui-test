@@ -10,7 +10,7 @@ const STAFF = { فنی: 'سمیرا کاظمی', مالی: 'فرزاد مالک�
 // Tab of the ticket list each subject belongs to; the others show under «همه» only.
 const TICKET_TAB = { 'موقعیت به‌روز نمی‌شود': 1, 'دستگاه روشن نمی‌شود': 1, دستگاه: 1, 'پرداخت و تمدید': 2, مالی: 2, نصب: 4 }
 
-const KINDS = ['customers', 'vehicles', 'drivers', 'devices', 'sims', 'leads', 'quotes', 'orders', 'contracts', 'invoices', 'payments', 'installs', 'tickets', 'resellers', 'suppliers', 'campaigns', 'rules', 'repairs', 'purchases', 'stockRequests', 'groups', 'projects', 'geofences', 'routes', 'places', 'accounts', 'missions']
+const KINDS = ['customers', 'vehicles', 'drivers', 'devices', 'sims', 'leads', 'quotes', 'orders', 'contracts', 'invoices', 'payments', 'installs', 'tickets', 'resellers', 'suppliers', 'campaigns', 'rules', 'repairs', 'purchases', 'stockRequests', 'groups', 'projects', 'geofences', 'routes', 'places', 'accounts', 'missions', 'alerts']
 
 const fail = (message) => { throw new UserError(message) }
 const latin = (value) => String(value ?? '')
@@ -128,9 +128,31 @@ function addInvoice(db, { customerId, title, lines, vat, amount, paid, orderId, 
   })
 }
 
+// A paid renewal adds a year to what is left.
+function extend(db, quote) {
+  const yearFrom = (end) => Math.max(Date.now(), end || 0) + YEAR
+  for (const v of db.vehicles.filter((x) => quote.renew.includes(x.id))) {
+    v.subscriptionEnd = yearFrom(v.subscriptionEnd ?? Date.now() + (Number(latin(v.subscription).match(/^\d+/)?.[0]) || 0) * DAY)
+    v.subscription = `${digits(Math.ceil((v.subscriptionEnd - Date.now()) / DAY))} روز`
+    v.subscriptionTone = ''
+  }
+  const customer = get(db, 'customers', quote.customerId)
+  if (!quote.renew.length) {
+    customer.renewal = new Date(yearFrom(Date.now() + (Number(latin(customer.renewal).match(/^(\d+)روز/)?.[1]) || 0) * DAY)).toLocaleDateString('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' })
+    customer.renewalTone = ''
+  }
+  quote.renewed = true
+}
+
+const openAlert = (db, id) => {
+  const row = get(db, 'alerts', id)
+  return row.closed ? fail('این هشدار بسته شده است') : row
+}
+const note = (row, by, message) => row.log.unshift({ at: Date.now(), text: message, by })
+
 export const actions = {
   add(db, { kind, record }) {
-    if (['quotes', 'orders', 'invoices', 'payments', 'installs', 'tickets', 'contracts'].includes(kind)) fail('این رکورد عملیات جداگانه دارد')
+    if (['quotes', 'orders', 'invoices', 'payments', 'installs', 'tickets', 'contracts', 'alerts'].includes(kind)) fail('این رکورد عملیات جداگانه دارد')
     table(db, kind)
     const { id, createdAt, ...fields } = record ?? {}
     checks[kind]?.(db, fields)
@@ -199,6 +221,15 @@ export const actions = {
     device.plate = ''
   },
 
+  // Takes the current tracker off a vehicle and puts a free one on it.
+  swapDevice(db, { vehicleId, deviceId }) {
+    const { plate } = get(db, 'vehicles', vehicleId)
+    const next = get(db, 'devices', deviceId)
+    if (next.vehicleId || next.plate || next.orderId) fail('این دستگاه آزاد نیست')
+    db.devices.forEach((d) => { if (d.vehicleId === vehicleId || d.plate === plate) Object.assign(d, { vehicleId: '', plate: '' }) })
+    actions.attachDevice(db, { deviceId, vehicleId })
+  },
+
   // The SIM number typed on the device form is taken from stock, or added to it.
   addDevice(db, { sim, ...record }) {
     const number = latin(sim)
@@ -238,11 +269,18 @@ export const actions = {
     return customer
   },
 
-  addQuote(db, { customerId, leadId, qty, model, owner }) {
+  // renew: ids of the vehicles whose subscription this quote extends once it is paid; an empty list renews the customer's whole fleet.
+  addQuote(db, { customerId, leadId, qty, model, owner, renew }) {
+    if (renew) {
+      if (!Array.isArray(renew) || renew.some((id) => get(db, 'vehicles', id).customerId !== customerId)) fail('این خودروها مال یک مشتری نیستند')
+      const busy = (q) => q.renew && q.customerId === customerId && !q.renewed && (q.approved || q.validUntil > Date.now()) && (!renew.length || !q.renew.length || q.renew.some((id) => renew.includes(id)))
+      if (db.quotes.some(busy)) fail('برای تمدید این خودروها پیش‌فاکتور باز هست')
+      if (renew.length) qty = renew.length
+    }
     if (leadId) customerId = actions.leadToCustomer(db, { id: leadId }).id
     get(db, 'customers', customerId)
     qty = count(qty)
-    const quote = insert(db, 'quotes', { id: nextNumber(db, 'quotes'), customerId, leadId, qty, model, owner: owner || 'آرمان ربیعی', ...quoteTotals(qty, model), validUntil: Date.now() + 9 * DAY, approved: false })
+    const quote = insert(db, 'quotes', { id: nextNumber(db, 'quotes'), customerId, leadId, qty, model, renew, owner: owner || 'آرمان ربیعی', ...quoteTotals(qty, model), validUntil: Date.now() + 9 * DAY, approved: false })
     if (leadId) Object.assign(get(db, 'leads', leadId), { stage: 'پیش‌فاکتور', stageTone: 'o', tab: 3, next: 'تأیید پیش‌فاکتور', nextTone: '' })
     return quote
   },
@@ -277,12 +315,15 @@ export const actions = {
     const quote = get(db, 'quotes', order.quoteId)
     order.invoiceId = addInvoice(db, { customerId: order.customerId, title: order.model ? `${digits(order.qty)} دستگاه، نصب و اشتراک` : `اشتراک ${digits(order.qty)} خودرو`, lines: quote.lines, vat: quote.vat, amount: quote.amount, paid: true, orderId: order.id }).id
     payment.invoiceId = order.invoiceId
+    if (quote.renew) extend(db, quote)
     return payment
   },
 
   // Reserves free devices of the ordered model.
-  allocateOrder(db, { id }) {
+  allocateOrder(db, { id, model }) {
     const order = get(db, 'orders', id)
+    if (!order.model && MODELS.includes(model)) order.model = model
+    if (!order.model) fail('مدل دستگاه را انتخاب کنید')
     if (!order.paid || order.stage === 'done') fail('پیش از تأیید پرداخت، دستگاهی تخصیص نمی‌یابد')
     const missing = order.qty - db.devices.filter((d) => d.orderId === id).length
     const free = db.devices.filter((d) => !d.vehicleId && !d.plate && !d.orderId && d.model === order.model).slice(0, missing)
@@ -349,6 +390,41 @@ export const actions = {
     if (invoice.paid !== false) fail('این فاکتور قابل پرداخت نیست')
     if (db.payments.some((p) => p.invoiceId === id && p.state === 'waiting')) fail('پرداخت این فاکتور منتظر تأیید مالی است')
     return insert(db, 'payments', { invoiceId: id, customerId: invoice.customerId, about: `فاکتور ${digits(id)}`, method: 'واریز بانکی', amount: invoice.amount, state: 'waiting' })
+  },
+
+  // ---- alerts
+  takeAlert(db, { id, by }) {
+    const row = openAlert(db, id)
+    row.owner = required(by, 'نام مسئول را بنویسید')
+    note(row, row.owner, `${row.owner} رسیدگی را برداشت`)
+  },
+
+  referAlert(db, { id, to, by, message }) {
+    const row = openAlert(db, id)
+    row.owner = required(to, 'مسئول تازه را انتخاب کنید')
+    note(row, text(by), `ارجاع به ${row.owner}${text(message) ? `: ${text(message)}` : ''}`)
+  },
+
+  noteAlert(db, { id, by, message }) {
+    note(openAlert(db, id), text(by), required(message, 'متن یادداشت را بنویسید'))
+  },
+
+  // With `ticket`, a technical ticket for the owner's vehicle is opened as well.
+  closeAlert(db, { id, by, reason, ticket }) {
+    const row = openAlert(db, id)
+    Object.assign(row, { closed: true, closedAt: Date.now(), reason: required(reason, 'دلیل بستن را انتخاب کنید'), owner: row.owner || text(by) })
+    if (ticket && row.customerId) {
+      row.ticketId = actions.addTicket(db, { source: 'company', topic: 'نصب', customerId: row.customerId, plate: row.plate, body: `${row.title}. ${reason}`, unit: 'فنی' }).id
+    }
+    note(row, text(by), `هشدار بسته شد: ${reason}${row.ticketId ? `، تیکت ${digits(row.ticketId)} ساخته شد` : ''}`)
+    return row
+  },
+
+  reopenAlert(db, { id, by }) {
+    const row = get(db, 'alerts', id)
+    if (!row.closed) fail('این هشدار باز است')
+    Object.assign(row, { closed: false, reason: '' })
+    note(row, text(by), 'هشدار دوباره باز شد')
   },
 
   // ---- tickets
