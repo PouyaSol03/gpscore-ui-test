@@ -135,7 +135,7 @@ export default function Replay() {
       </aside>
       <div className="map grow">
         <MapView
-          vehicles={car ? [car] : []} selected="car" glide={false} fit={all} fitKey={`${trackerId}${start}`} corner="left" tag={() => plateHtml(plate, 92) ?? ''} label="مسیر خودرو"
+          vehicles={car ? [car] : []} selected="car" glide={false} fit={all} fitKey={`${trackerId}${start}`} corner="left" tag={() => plateHtml(plate, 112) ?? ''} label="مسیر خودرو"
           shapes={all.length > 1 ? [{ key: 'all', type: 'line', points: all, width: 5, opacity: 0.4 }, { key: 'done', type: 'line', points: play.done.length > 1 ? play.done : all.slice(0, 1), width: 5 }, ...spots] : []}
         />
         <div dir="rtl" className="row" style={{ position: 'absolute', zIndex: 2, right: 12, top: 12, background: '#fff', border: '1px solid #CDD1D0', borderRadius: 4, padding: '6px 12px', gap: 16 }}>

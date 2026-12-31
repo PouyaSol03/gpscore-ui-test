@@ -14,8 +14,8 @@ a{color:inherit;text-decoration:none}a:hover{color:#1F5FD0}
 .find{flex:1;min-width:120px;max-width:340px;margin:8px auto;display:flex;align-items:center;gap:8px;background:#2F3438;border-radius:4px;padding:0 10px;color:#C6CBCD}
 .find input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff}.find input::placeholder{color:#B4BABD}
 .key{font-size:11px;line-height:16px;border:1px solid #565D62;border-radius:3px;padding:0 5px;direction:ltr}
-.tabs{height:36px;flex:none;display:flex;align-items:flex-end;padding-inline:8px;gap:2px;background:#DCDFDE}
-.tabs a{height:32px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#474D50;white-space:nowrap;border-radius:4px 4px 0 0}
+.tabs{height:42px;flex:none;display:flex;align-items:flex-end;padding-inline:8px;gap:2px;background:#DCDFDE}
+.tabs a{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#474D50;white-space:nowrap;border-radius:4px 4px 0 0}
 .tabs a:hover{background:#E8EAE9}
 .tabs a.on{background:#fff;color:#1B1D1F;font-weight:600}
 .cmd{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding-inline:20px 12px;background:#fff;border-bottom:1px solid #CDD1D0}
@@ -83,8 +83,17 @@ tbody th{background:none;color:#1B1D1F;font-weight:600;font-size:13px;border-bot
 .app .form-dialog{border-radius:6px;font-size:14px;line-height:22px}.app .form-dialog h2{font-size:17px;font-weight:600;margin:0 0 16px}
 .form-dialog .fd{display:flex;flex-direction:column;gap:4px}.form-dialog .fd span{color:#5F676A}.form-dialog input,.form-dialog select{height:36px;padding:0 10px;border:1px solid #B9BFBE;border-radius:4px;background:#fff;font:inherit;color:inherit}
 .form-dialog .f{display:flex;gap:8px}.form-dialog button.b{height:36px;padding:0 16px;border:1px solid #B9BFBE;border-radius:4px;background:#fff;cursor:pointer;font-weight:500}.app .form-dialog button.bp{background:#1F5FD0;border-color:#1F5FD0;color:#fff}
-@media (min-width:901px) and (max-width:1200px){.job,.key{display:none}.app .bar{gap:12px}.app .ws a,.app .ws button{padding-inline:9px}.app .find{min-width:90px}}
+/* Reading size. Every part except the map itself is drawn --z times larger; its tiles would blur. */
+.app{--z:1.2}
+.bar,.tabs,.cmd,.tape,.body>:not(.map),.map>.row{zoom:var(--z)}
+.bar,.tabs{font-size:14px}
+@media (min-width:1700px) and (min-height:900px){.app{--z:1.3}}
+@media (min-width:901px) and (max-width:1500px){.job,.key{display:none}.app .bar{gap:12px}.app .ws a,.app .ws button{padding-inline:10px}}
+@media (min-width:901px) and (max-width:1300px){.app{--z:1.12}.app .brand,.app .who{display:none}.app .ws a,.app .ws button{padding-inline:8px}.app .find{min-width:90px}.app .tabs a{padding-inline:8px;gap:6px}.app .side,.app .end{max-width:290px}.app td,.app th{padding-inline:8px}}
+@media (min-width:901px) and (max-width:1100px){.app{--z:1.05}.app .cmd .sub{display:none}.app .cmd h1{margin-inline-end:8px}.app .btn{padding-inline:8px;gap:5px}.app td,.app th{padding-inline:5px}}
 /* A short window: the same content, closer together. */
-@media (min-width:901px) and (max-height:800px){.app{--row:28px;--line:30px;--lane:66px;--gap:10px;--big:40px}.app .bar{height:42px}.app .find{margin-block:5px}.app .tabs{height:32px}.app .tabs a{height:28px}.app .cmd{height:44px}.app .tape{height:60px}.app .tape .cap{padding-top:9px}.app .replay{height:140px!important}.app .hd{height:34px}.app th{height:30px}.app tbody th{height:auto}}
-@media (min-width:901px) and (max-height:700px){.app{--row:24px;--line:28px;--lane:58px;--gap:8px;--big:32px}}
-@media (max-width:900px){.app{height:auto;min-height:100vh;overflow:clip}.pane{overflow:visible}.app .fill{flex:none!important}.bar{height:auto;flex-wrap:wrap;gap:0 12px;padding-block:4px}.ws{order:3;width:100%;overflow-x:auto}.ws a,.ws button{height:44px}.tabs{overflow-x:auto}.cmd{height:auto;flex-wrap:wrap;padding-block:8px}.cmd .sub{white-space:normal}.body,.stack{flex-direction:column!important}.side,.end{width:auto!important;border:0}.map{min-height:420px}.scroll{overflow-x:auto}.scroll>*{min-width:900px}.tape{height:auto!important;flex-wrap:wrap}.tape .cap{width:100%!important;padding:12px 16px!important;border:0}.strip{flex:1 0 calc(100% - 40px);height:72px}.pane>.row,.hd,.cmd,.bar .row{height:auto!important;flex-wrap:wrap}.hd{min-height:40px}.app{overflow-x:clip}.end article{height:auto!important}.over{max-height:480px;flex:none}}
+@media (min-width:901px) and (max-height:960px),(min-width:1700px) and (max-height:1040px){.app{--row:28px;--line:30px;--lane:66px;--gap:10px;--big:40px}.app .bar{height:42px}.app .find{margin-block:5px}.app .tabs{height:36px}.app .tabs a{height:32px}.app .cmd{height:44px}.app .tape{height:60px}.app .tape .cap{padding-top:9px}.app .replay{height:140px!important}.app .hd{height:34px}.app th{height:30px}.app tbody th{height:auto}}
+@media (min-width:901px) and (max-height:820px){.app{--row:24px;--line:28px;--lane:58px;--gap:8px;--big:32px}}
+@media (min-width:901px) and (max-height:700px){.app{--z:1.1;--row:22px;--line:26px;--gap:6px}.app .kv{padding-block:2px}.app .bar{height:38px}.app .find{margin-block:4px}.app .tabs{height:32px}.app .tabs a{height:29px}.app .cmd{height:40px}.app .tape{height:52px}.app .tape .cap{padding-top:5px}}
+@media (max-width:900px){.app{--z:1.15;height:auto;min-height:100vh;overflow:clip}.pane{overflow:visible}.app .fill{flex:none!important}.bar{height:auto;flex-wrap:wrap;gap:0 12px;padding-block:4px}.ws{order:3;width:100%;overflow-x:auto}.ws a,.ws button{height:44px}.tabs{overflow-x:auto}.cmd{height:auto;flex-wrap:wrap;padding-block:8px}.cmd .sub{white-space:normal}.body,.stack{flex-direction:column!important}.side,.end{width:auto!important;border:0}.map{min-height:420px}.scroll{overflow-x:auto}.scroll>*{min-width:900px}.tape{height:auto!important;flex-wrap:wrap}.tape .cap{width:100%!important;padding:12px 16px!important;border:0}.strip{flex:1 0 calc(100% - 40px);height:72px}.pane>.row,.hd,.cmd,.bar .row{height:auto!important;flex-wrap:wrap}.hd{min-height:40px}.app{overflow-x:clip}.end article{height:auto!important}.over{max-height:480px;flex:none}}
+@media (max-width:600px){.app{--z:1}}

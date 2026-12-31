@@ -19,7 +19,7 @@ const STATES = [['all', 'همه'], ['online', 'آنلاین'], ['offline', 'آف
 const LAYERS = ['مسیر امروز', 'مسیر و محدوده‌ها', 'مسیر و نقاط مهم', 'فقط خودروها']
 const ALL = 'همه پروژه‌ها'
 const PAGE = 50
-const label = (v) => plateHtml(v.plate, 92) ?? `<span class="credit" style="position:static">${digits(v.id).replace(/[^\w۰-۹]/g, '')}</span>`
+const label = (v) => plateHtml(v.plate, 112) ?? `<span class="credit" style="position:static">${digits(v.id).replace(/[^\w۰-۹]/g, '')}</span>`
 
 export default function LiveMap() {
   const db = useData()

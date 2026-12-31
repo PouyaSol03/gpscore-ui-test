@@ -92,7 +92,7 @@ export default function Shell({ desk, title, sub, commands, side, tape, children
       <header className="bar">
         <Link to="/screens-new" aria-label="همه صفحه‌های طرح تازه" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <img src={logo} alt="" style={{ height: 24, width: 67, display: 'block', filter: 'brightness(0) invert(1)' }} />
-          <span className="ltr nw" style={{ color: '#fff', fontWeight: 600, fontSize: 12 }}>GPS-CORE</span>
+          <span className="brand ltr nw" style={{ color: '#fff', fontWeight: 600, fontSize: 12 }}>GPS-CORE</span>
         </Link>
         <nav className="ws" aria-label="میزهای کار">
           {DESKS.map(([path, name]) => (
@@ -104,11 +104,11 @@ export default function Shell({ desk, title, sub, commands, side, tape, children
           <button type="button" onClick={(e) => openMenu(e.currentTarget, Object.keys(MORE), '', (name) => navigate(MORE[name]))}>بیشتر <CaretDown size={12} aria-hidden="true" /></button>
         </nav>
         <Find />
-        <div className="row nw" style={{ gap: 8, color: '#fff' }}><span>{user.name}</span><span className="job" style={{ color: '#B4BABD' }}>{user.at}</span></div>
+        <div className="who row nw" style={{ gap: 8, color: '#fff' }}><span>{user.name}</span><span className="job" style={{ color: '#B4BABD' }}>{user.at}</span></div>
       </header>
       <nav className="tabs" aria-label="پرونده‌های باز">
         {tabs.map(([path, name, plate]) => (
-          <Link key={path} to={path} {...current(path, pathname)}>{plate && <Plate serial={plate} width={72} />}{name}</Link>
+          <Link key={path} to={path} {...current(path, pathname)}>{plate && <Plate serial={plate} width={86} />}{name}</Link>
         ))}
       </nav>
       <div className="cmd"><h1>{title}</h1><span className="sub">{sub}</span>{commands}<span style={{ flex: 1 }} />{side}</div>
